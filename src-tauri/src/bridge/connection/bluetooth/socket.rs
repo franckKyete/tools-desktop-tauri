@@ -3,8 +3,8 @@ use std::io;
 use async_trait::async_trait;
 use log::error;
 use tokio::net::{
-    UnixStream,
     unix::{OwnedReadHalf, OwnedWriteHalf},
+    UnixStream,
 };
 
 use crate::bridge::connection::{
@@ -60,7 +60,7 @@ impl connection::interfaces::Reader for Reader {
 
         // --- 3. Parse and validate header ---
         if header.magic != MAGIC {
-            return Err(SocketError::InvalidData(format!("Invalid magic ",)));
+            return Err(SocketError::InvalidData("Invalid magic ".to_string()));
         }
 
         if header.version != SUPPORTED_VERSION {
@@ -112,7 +112,7 @@ impl connection::interfaces::Writer for Writer {
         // --- Build header (big-endian) ---
         let mut buf = Vec::with_capacity(header.len() + data.len());
 
-        buf.extend_from_slice(&header);
+        buf.extend_from_slice(header);
         buf.extend_from_slice(data);
 
         let mut total = 0;

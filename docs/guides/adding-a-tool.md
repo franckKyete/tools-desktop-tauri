@@ -9,6 +9,7 @@ This tutorial walks through creating a new modular capability ("Tool") within **
 ### Step 1: Define the Packet Payload ([`src-tauri/src/bridge/packets.rs`](file:///home/kyete/kitchen/tools-ws/workspaces/main/tools-desktop-tauri/src-tauri/src/bridge/packets.rs))
 
 1. Define a new payload struct with `serde`:
+
    ```rust
    #[derive(Serialize, Deserialize, Debug, Clone)]
    pub struct QuickSnippetPayload {
@@ -18,6 +19,7 @@ This tutorial walks through creating a new modular capability ("Tool") within **
    ```
 
 2. Add your payload variant to the [`Payload`](file:///home/kyete/kitchen/tools-ws/workspaces/main/tools-desktop-tauri/src-tauri/src/bridge/packets.rs#L67-L76) enum:
+
    ```rust
    #[derive(Serialize, Deserialize, Debug, Clone)]
    #[serde(tag = "type", content = "payload")]
@@ -64,6 +66,7 @@ match packet.payload {
 ### Step 3: Implement Local Storage (Optional)
 
 If your tool requires persistence:
+
 1. Implement the `Storable` trait for your data structure:
    ```rust
    use crate::storage::storable::Storable;
@@ -96,6 +99,7 @@ If your tool requires persistence:
 ### Step 4: Expose Tauri IPC Commands ([`src-tauri/src/lib.rs`](file:///home/kyete/kitchen/tools-ws/workspaces/main/tools-desktop-tauri/src-tauri/src/lib.rs))
 
 1. Write the command function:
+
    ```rust
    #[tauri::command]
    async fn send_snippet_to_mobile(title: String, snippet: String) -> Result<(), String> {

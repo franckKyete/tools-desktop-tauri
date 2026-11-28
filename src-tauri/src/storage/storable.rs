@@ -10,6 +10,6 @@ pub trait Storable: Sized + Serialize {
         postcard::to_allocvec(self).unwrap()
     }
 
-    fn deserialize(id: i64, object: &Vec<u8>) -> Result<Box<Self>, Box<dyn std::error::Error>>;
+    fn deserialize(id: i64, object: &[u8]) -> Result<Box<Self>, Box<dyn std::error::Error>>;
     async fn save(&mut self) -> Result<(), Box<dyn std::error::Error>>;
 }

@@ -7,14 +7,16 @@ This document formalizes the architecture and implementation specifications for 
 ## 1. Device Input & Media Control
 
 ### Overview
+
 Transforms connected mobile devices into auxiliary input surfaces for the desktop (trackpad, media controller, macro pad).
 
 ### Technical Design
+
 ```mermaid
 flowchart LR
     MobileTouch["Mobile Touch Events"] -->|Bridge (BT / WS)| InEngine["Desktop Input Engine"]
     InEngine -->|uinput / enigo| OS["Desktop OS (X11 / Wayland)"]
-    
+
     DesktopMedia["MPRIS / Media Session"] -->|Event Bus| MediaServer["Desktop Media Server"]
     MediaServer -->|Bridge| MobileUI["Mobile Media Controls"]
 ```
@@ -27,9 +29,11 @@ flowchart LR
 ## 2. Notification Mirroring & Quick Reply
 
 ### Overview
+
 Synchronizes mobile notifications to the desktop desktop environment, enabling notifications to be read and dismissed without picking up the phone.
 
 ### Technical Design
+
 - **Notification Daemon Hook**: Desktop listens for `Payload::Notification` frames from mobile.
 - **Desktop Dispatch**: Emits system notifications using desktop D-Bus interfaces (`org.freedesktop.Notifications`) matching the user's desktop environment (compatible with `dunst`, `mako`, `swaync`, KDE, GNOME).
 - **Action Callbacks**: Clicking "Reply" on a desktop notification creates an inline response sent back to mobile as a `Payload::NotificationAction`.
@@ -39,9 +43,11 @@ Synchronizes mobile notifications to the desktop desktop environment, enabling n
 ## 3. Remote Command Execution / Script Runner
 
 ### Overview
+
 Allows executing custom scripts, launching development environments, or toggling system states on the PC directly from mobile quick-action buttons.
 
 ### Technical Design
+
 ```mermaid
 sequenceDiagram
     participant Mobile as Mobile Action Button
@@ -72,9 +78,11 @@ sequenceDiagram
 ## 4. Local Device Mesh
 
 ### Overview
+
 Expands the Tools architecture from 1:1 client-server pairing to an ad-hoc local mesh of multiple desktops, laptops, and mobile devices.
 
 ### Technical Design
+
 - **Decentralized Discovery**: Using mDNS/DNS-SD (Avahi / Bonjour) alongside Bluetooth LE advertisements for zero-configuration discovery across the entire local subnet.
 - **Mesh Routing**: A desktop connected via Ethernet and Bluetooth can act as a bridge/relay for devices that cannot directly see each other.
 - **Node Topology**: Each node maintains a routing table of known peer nodes, their connection latencies, and advertised capability sets.

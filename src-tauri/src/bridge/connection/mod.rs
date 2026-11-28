@@ -8,18 +8,18 @@ use std::{any::Any, fmt, future::Future, sync::Arc};
 
 use crate::{
     bridge::{
-        Device,
         connection::{
             bin_data::{DataType, Handshake, HandshakeAck, Layout, Reconnection, ReconnectionAck},
             errors::SocketError,
             interfaces::{Reader, TSockect, Writer},
         },
+        Device,
     },
     event::event_emitter::{EventEmitter, TEventEmitter},
 };
 use bluetooth::{Bluetooth, BluetoothSocket};
 use rand::Rng;
-use tokio::sync::{Mutex, mpsc::UnboundedSender};
+use tokio::sync::{mpsc::UnboundedSender, Mutex};
 use websocket::{WebSocket, WebSocketServer};
 
 use async_trait::async_trait;
@@ -41,6 +41,7 @@ pub enum Socket {
 pub struct NewPacketEvent {
     pub packet: String,
 }
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct DisconnectedEvent {
     pub reason: String,
@@ -58,6 +59,7 @@ pub enum ConnectionInfo {
     Reconnection(Token),
 }
 
+#[allow(dead_code)]
 pub struct Connection {
     writer: Arc<dyn Writer>,
     reader: Arc<dyn Reader>,
@@ -332,7 +334,7 @@ impl ConnectionManager {
                         connection
                             .lock()
                             .await
-                            ._send(&ack, DataType::HandshakeAck)
+                            ._send(ack, DataType::HandshakeAck)
                             .await
                             .unwrap();
 
@@ -366,7 +368,7 @@ impl ConnectionManager {
                         connection
                             .lock()
                             .await
-                            ._send(&ack, DataType::ReconnectionAck)
+                            ._send(ack, DataType::ReconnectionAck)
                             .await
                             .unwrap();
                     }

@@ -3,8 +3,6 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::bridge::Device;
 
-
-
 #[derive(Serialize, Deserialize, Debug, Clone)]
 pub struct ClipboardPayload {
     // pub format: String,
@@ -100,4 +98,58 @@ impl Packet {
     }
 }
 
+#[cfg(test)]
+mod tests {
+    use super::*;
 
+    #[test]
+    fn test_packet_ping_serialization() {
+        let packet = Packet::new(Payload::Ping);
+        let serialized = serde_json::to_string(&packet).expect("Failed to serialize");
+        assert!(serialized.contains(r#""type":"Ping""#));
+
+        let deserialized: Packet =
+            serde_json::from_str(&serialized).expect("Failed to deserialize");
+        match deserialized.payload {
+            Payload::Ping => (),
+            _ => panic!("Expected Ping payload"),
+        }
+    }
+
+    #[test]
+    fn test_packet_clipboard_serialization() {
+        let payload = ClipboardPayload {
+            content: "Hello from test!".into(),
+        };
+        let packet = Packet::new(Payload::Clipboard(payload));
+        let serialized = serde_json::to_string(&packet).expect("Failed to serialize");
+        assert!(serialized.contains("Hello from test!"));
+
+        let deserialized: Packet =
+            serde_json::from_str(&serialized).expect("Failed to deserialize");
+        match deserialized.payload {
+            Payload::Clipboard(clip) => assert_eq!(clip.content, "Hello from test!"),
+            _ => panic!("Expected Clipboard payload"),
+        }
+    }
+
+    #[test]
+    fn test_packet_automerge_sync_serialization() {
+        let payload = AutomergeSyncPayload {
+            note_id: "note-123".into(),
+            message: vec![1, 2, 3, 4],
+        };
+        let packet = Packet::new(Payload::AutomergeSync(payload));
+        let serialized = serde_json::to_string(&packet).expect("Failed to serialize");
+
+        let deserialized: Packet =
+            serde_json::from_str(&serialized).expect("Failed to deserialize");
+        match deserialized.payload {
+            Payload::AutomergeSync(sync) => {
+                assert_eq!(sync.note_id, "note-123");
+                assert_eq!(sync.message, vec![1, 2, 3, 4]);
+            }
+            _ => panic!("Expected AutomergeSync payload"),
+        }
+    }
+}

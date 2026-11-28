@@ -1,0 +1,22 @@
+{
+  "$schema": "https://unpkg.com/knip@5/overview/configuration-types.d.ts",
+  "entry": ["src/routes/**/*.tsx", "src/components/**/*.tsx"],
+  "project": ["src/**/*.{ts,tsx}"],
+  "ignoreDependencies": [
+    "@blocknote/mantine",
+    "@mantine/core",
+    "@mantine/hooks",
+    "@mantine/utils",
+    "@tiptap/core",
+    "@tiptap/extensions",
+    "@tiptap/pm",
+    "@tauri-apps/plugin-opener",
+    "framer-motion",
+    "react-responsive-masonry",
+    "install",
+    "npm",
+    "tw-animate-css",
+    "@testing-library/jest-dom",
+    "@testing-library/react"
+  ]
+}

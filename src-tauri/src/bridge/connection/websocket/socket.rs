@@ -1,11 +1,11 @@
 use async_trait::async_trait;
 use futures::stream::{SplitSink, SplitStream};
-use log::error;
 use tokio::sync::Mutex;
 use warp::filters::ws::{Message, WebSocket as WarpWebSocket};
 
 use crate::bridge::connection::{self, errors::SocketError, interfaces::TSockect};
 
+#[allow(dead_code)]
 pub struct WebSocket {
     rx: Mutex<SplitStream<WarpWebSocket>>,
     tx: Mutex<SplitSink<WarpWebSocket, Message>>,
@@ -19,9 +19,11 @@ impl WebSocket {
     }
 }
 
+#[allow(dead_code)]
 pub struct Reader {
     rx: SplitStream<WarpWebSocket>,
 }
+#[allow(dead_code)]
 pub struct Writer {
     tx: SplitSink<WarpWebSocket, Message>,
 }
@@ -34,8 +36,7 @@ impl connection::interfaces::Reader for Reader {
 }
 #[async_trait]
 impl connection::interfaces::Writer for Writer {
-    
-    async fn send(&self, msg: &[u8]) -> Result<(), SocketError> {
+    async fn send(&self, _msg: &[u8]) -> Result<(), SocketError> {
         // match self.tx.lock().await.send(Message::text(msg)).await {
         //     Ok(_) => Ok(()),
         //     Err(e) => {

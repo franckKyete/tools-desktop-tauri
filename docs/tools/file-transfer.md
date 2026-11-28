@@ -52,6 +52,7 @@ sequenceDiagram
 ## 2. Sliding-Window Flow Control
 
 To saturate available network bandwidth without overflowing serial Bluetooth buffers:
+
 - **Bluetooth RFCOMM**: Window size $W = 8$ unacknowledged chunks (chunk size: 4 KB to 8 KB).
 - **WebSocket (LAN)**: Window size $W = 32$ unacknowledged chunks (chunk size: 64 KB to 128 KB).
 - The receiver replenishes window credits via `DataType::ChunkAck` (`0x09`) whenever in-flight credits fall to $\le W/2$.

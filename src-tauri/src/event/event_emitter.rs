@@ -10,7 +10,7 @@ use std::{
 use tokio::sync::Mutex;
 
 #[async_trait]
-pub trait TEventEmitter : Send + Sync {
+pub trait TEventEmitter: Send + Sync {
     async fn emit<T: Any + Send + Sync + 'static>(&self, event: T);
     async fn on<T, F, Fut>(&self, callback: F)
     where

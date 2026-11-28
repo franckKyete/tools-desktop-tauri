@@ -27,25 +27,28 @@
 //     }
 // }
 
-// This struct is your event. It must derive Clone.
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct DisconnectedEvent {
-    pub id : String
+    pub id: String,
 }
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct ConnectedEvent {
     pub id: String,
 }
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct ClipboardEvent {
     pub text: String,
 }
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct ReconnectedEvent {
     pub id: String,
 }
+#[allow(dead_code)]
 #[derive(Clone, Debug)]
 pub struct MessageUpdateEvent {
     pub id: String,
 }
-

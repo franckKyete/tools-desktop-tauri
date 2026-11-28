@@ -39,17 +39,20 @@ Full project documentation is available in the [`docs/`](./docs/README.md) folde
 ## Quick Start
 
 ### Prerequisites
+
 - [Bun](https://bun.sh/) (v1.2+) or Node.js (v20+)
 - Rust (v1.80+)
 - Linux system dependencies: `pkg-config`, `libdbus-1-dev`, `libglib2.0-dev`, `bluez`
 
 ### Run Development
+
 ```bash
 bun install
 bun run tauri dev
 ```
 
 ### Build Release
+
 ```bash
 bun run tauri build
 ```

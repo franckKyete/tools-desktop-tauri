@@ -1,4 +1,3 @@
-
 use async_trait::async_trait;
 
 use crate::bridge::connection::errors::SocketError;
@@ -17,5 +16,3 @@ pub trait TSockect: Send + Sync {
     type Writer: Writer;
     async fn split(self) -> (Self::Reader, Self::Writer);
 }
-
-

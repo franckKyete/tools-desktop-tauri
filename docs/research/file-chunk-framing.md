@@ -2,7 +2,7 @@
 
 **Target Issue:** Issue #3 (`franckKyete/tools-desktop-tauri#3`)  
 **Blocks:** Issue #5 (`franckKyete/tools-desktop-tauri#5`: Add `DataType::FileChunk (0x06)` and `Payload::AutomergeSync` packet variants)  
-**Workspace:** `workspaces/planning/tools-desktop-tauri`  
+**Workspace:** `workspaces/planning/tools-desktop-tauri`
 
 ---
 
@@ -11,6 +11,7 @@
 This research establishes the exact wire specifications, optimal payload chunk sizes, flow control mechanisms, and transport framing for streaming binary files over the Tools Bridge Protocol across heterogeneous physical transports: **Bluetooth Classic RFCOMM (via Linux BlueZ)** and **Local WebSockets (via Tokio / Warp)**.
 
 ### Key Conclusions:
+
 1. **Wire Framing for `DataType 0x06` (`FileChunk`):**
    - Fixed **42-byte binary frame header** (1 byte `DataType` + 41 bytes `FileChunkHeader`) followed by $N$ bytes of raw file payload.
    - Fields: `DataType (1B)`, `transfer_id (16B UUID)`, `chunk_index (4B u32 BE)`, `total_chunks (4B u32 BE)`, `byte_offset (8B u64 BE)`, `payload_length (4B u32 BE)`, `flags (1B u8)`, and `checksum (4B u32 BE, CRC-32/IEEE 802.3)`.
@@ -34,6 +35,7 @@ This research establishes the exact wire specifications, optimal payload chunk s
 ## 2. BlueZ Bluetooth RFCOMM MTU & Buffer Analysis
 
 ### 2.1 Protocol Layer Hierarchy
+
 ```
 +--------------------------------------------------------+
 | Application Layer: DataType::FileChunk (0x06)          |
@@ -49,6 +51,7 @@ This research establishes the exact wire specifications, optimal payload chunk s
 ```
 
 ### 2.2 Primary Source Kernel & Stack Limits
+
 - **Linux Kernel BlueZ Headers (`/usr/include/bluetooth/rfcomm.h`, line 22):**
   ```c
   #define RFCOMM_DEFAULT_MTU 127
@@ -69,6 +72,7 @@ This research establishes the exact wire specifications, optimal payload chunk s
   - BlueZ dynamically negotiates the Data Link Connection (DLC) frame size during RFCOMM Parameter Negotiation (`rfcomm_apply_pn()` in `net/bluetooth/rfcomm/core.c`), clamping the MTU to the peer's buffer capability (`min(peer_mtu, session_l2cap_mtu)`).
 
 ### 2.3 Buffer Overrun Risks & Serial Flow Control
+
 1. **Credit-Based Flow Control:** RFCOMM uses TS 07.10 credit-based flow control. Each transmitted data frame consumes 1 credit. If the receiving mobile device processes data slower than the desktop transmits, credit replenishment stops.
 2. **Kernel Buffer Limits (`sk_sndbuf`):** Linux Bluetooth sockets default to modest socket buffers (typically 4 KB to 64 KB depending on kernel parameters and controller ACL buffers). When an RFCOMM socket's send buffer fills, `write()` calls block or return `EAGAIN` / `EWOULDBLOCK`.
 3. **Head-of-Line (HoL) Blocking:**
@@ -84,6 +88,7 @@ This research establishes the exact wire specifications, optimal payload chunk s
 ## 3. Tokio WebSocket Transports & Frame Limits
 
 ### 3.1 Protocol Limits & Architecture
+
 - **RFC 6455 Frame Specification:** WebSocket binary frames support 64-bit payload lengths (up to $2^{63}-1$ bytes). Frame headers vary from 2 to 10 bytes (unmasked on desktop server transmission; 4-byte masking key when sent from mobile client).
 - **Tokio / Warp / Tungstenite Defaults:**
   - `max_frame_size`: 16 MiB (16,777,216 bytes).
@@ -94,6 +99,7 @@ This research establishes the exact wire specifications, optimal payload chunk s
   - TCP handles packetization, sliding windows, and flow control transparently at the OS kernel level.
 
 ### 3.2 Performance Trade-offs & Chunk Sizing
+
 - **Small chunks (< 8 KB):**
   - Transferring a 500 MB file in 2 KB chunks requires 250,000 individual Tokio channel messages, WebSocket framing headers, and async state machine steps. This causes high CPU context-switching overhead and limits throughput to ~8–12 MB/s.
 - **Excessive chunks (> 1 MB):**
@@ -146,21 +152,22 @@ The full wire frame consists of the **1-byte `DataType`** indicator followed by 
 
 ### 4.2 Exact Field Specification Table
 
-| Byte Offset (Frame) | Byte Offset (Header) | Field Name | Type / Wire Format | Size | Description |
-|:---|:---|:---|:---|:---:|:---|
-| `0x00` (0) | — | `data_type` | `u8` | 1 B | `0x06` identifies `DataType::FileChunk`. |
-| `0x01` (1) | `0x00` (0) | `transfer_id` | `[u8; 16]` | 16 B | 128-bit UUID matching the `transfer_id` from `FileRequestPayload`. |
-| `0x11` (17) | `0x10` (16) | `chunk_index` | `u32` (Big-Endian) | 4 B | 0-indexed chunk sequence number (`0`, `1`, `2`, ...). |
-| `0x15` (21) | `0x14` (20) | `total_chunks`| `u32` (Big-Endian) | 4 B | Total expected chunks for this file transfer (`ceil(file_size / chunk_size)`). |
-| `0x19` (25) | `0x18` (24) | `byte_offset` | `u64` (Big-Endian) | 8 B | Absolute starting byte offset within the target file. Allows direct `seek()` writes and multi-transport resumption. |
-| `0x21` (33) | `0x20` (32) | `payload_len` | `u32` (Big-Endian) | 4 B | Exact byte length $N$ of following `payload_bytes` ($1 \le N \le 262,144$). |
-| `0x25` (37) | `0x24` (36) | `flags` | `u8` bitfield | 1 B | Control flags. |
-| `0x26` (38) | `0x25` (37) | `checksum` | `u32` (Big-Endian) | 4 B | CRC-32 (IEEE 802.3 standard polynomial `0xEDB88320`) computed strictly over `payload_bytes`. |
-| `0x2A` (42) | `0x29` (41) | `payload` | `[u8; N]` | $N$ B | Raw file data slice ($N = \text{payload\_len}$). |
+| Byte Offset (Frame) | Byte Offset (Header) | Field Name     | Type / Wire Format | Size  | Description                                                                                                         |
+| :------------------ | :------------------- | :------------- | :----------------- | :---: | :------------------------------------------------------------------------------------------------------------------ |
+| `0x00` (0)          | —                    | `data_type`    | `u8`               |  1 B  | `0x06` identifies `DataType::FileChunk`.                                                                            |
+| `0x01` (1)          | `0x00` (0)           | `transfer_id`  | `[u8; 16]`         | 16 B  | 128-bit UUID matching the `transfer_id` from `FileRequestPayload`.                                                  |
+| `0x11` (17)         | `0x10` (16)          | `chunk_index`  | `u32` (Big-Endian) |  4 B  | 0-indexed chunk sequence number (`0`, `1`, `2`, ...).                                                               |
+| `0x15` (21)         | `0x14` (20)          | `total_chunks` | `u32` (Big-Endian) |  4 B  | Total expected chunks for this file transfer (`ceil(file_size / chunk_size)`).                                      |
+| `0x19` (25)         | `0x18` (24)          | `byte_offset`  | `u64` (Big-Endian) |  8 B  | Absolute starting byte offset within the target file. Allows direct `seek()` writes and multi-transport resumption. |
+| `0x21` (33)         | `0x20` (32)          | `payload_len`  | `u32` (Big-Endian) |  4 B  | Exact byte length $N$ of following `payload_bytes` ($1 \le N \le 262,144$).                                         |
+| `0x25` (37)         | `0x24` (36)          | `flags`        | `u8` bitfield      |  1 B  | Control flags.                                                                                                      |
+| `0x26` (38)         | `0x25` (37)          | `checksum`     | `u32` (Big-Endian) |  4 B  | CRC-32 (IEEE 802.3 standard polynomial `0xEDB88320`) computed strictly over `payload_bytes`.                        |
+| `0x2A` (42)         | `0x29` (41)          | `payload`      | `[u8; N]`          | $N$ B | Raw file data slice ($N = \text{payload\_len}$).                                                                    |
 
 **Total Header Overhead:** 42 bytes (frame level) / 41 bytes (payload level).
 
 ### 4.3 Control Flags Bitmask (`flags`)
+
 - **Bit 0 (`0x01`) - `FLAG_EOF` (Last Chunk):** Set on the final chunk of the transfer (`chunk_index == total_chunks - 1`). Signals the receiver to close the staging `.part` file, run the complete file SHA-256 verification, and notify the user.
 - **Bit 1 (`0x02`) - `FLAG_ACK_REQ` (Immediate Acknowledgement Requested):** Demands that the receiver immediately respond with a `ChunkAck` packet (e.g., at window boundaries or end-of-file).
 - **Bit 2 (`0x04`) - `FLAG_RESUMED`:** Indicates that this stream resumes an earlier disconnected transfer.
@@ -171,12 +178,14 @@ The full wire frame consists of the **1-byte `DataType`** indicator followed by 
 ## 5. Flow Control & Acknowledgement Protocol
 
 ### 5.1 Acknowledgement Model: Sliding Window
+
 - **Sliding Window Specification:**
   - **Bluetooth RFCOMM Window:** $W = 8$ chunks ($16 \text{ KB}$ in-flight). The sender sets `FLAG_ACK_REQ` on every 4th chunk and on the final chunk.
   - **WebSocket Window:** $W = 32$ chunks ($2 \text{ MB}$ in-flight). The sender sets `FLAG_ACK_REQ` on every 16th chunk and on the final chunk.
   - **Backpressure:** The sender maintains a count of unacknowledged transmitted chunks. If `in_flight >= W`, the sender pauses transmission until a `ChunkAck` advances the window.
 
 ### 5.2 ACK / NACK Binary Wire Layout (`DataType 0x07`)
+
 ```
 Offset  Size  Field                   Type / Description
 ---------------------------------------------------------------------------------

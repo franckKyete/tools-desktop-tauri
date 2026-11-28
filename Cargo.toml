@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/core",
+    "crates/protocol",
+    "crates/daemon",
+    "src-tauri",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = { version = "1.45.0", features = ["full"] }
+anyhow = "1.0.100"
+thiserror = "2.0.17"
+tokio-util = "0.7"
+tracing = "0.1"
+interprocess = "2"
+
+protocol = { path = "crates/protocol" }
+core = { path = "crates/core", package = "tools-core" }
+

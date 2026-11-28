@@ -28,6 +28,7 @@ pub fn error_packet(context: &str, message: &str, code: &str) -> Packet {
 
 pub struct BridgeManager {
     pub bridges: Mutex<HashMap<String, Arc<Mutex<Bridge>>>>,
+    #[allow(dead_code)]
     capabilities: Vec<String>,
     conn_mngr: Mutex<Option<Arc<Mutex<ConnectionManager>>>>,
 }
@@ -140,12 +141,9 @@ impl BridgeManager {
         }
     }
 
+    #[allow(dead_code)]
     pub async fn get_bridge(&self, id: &str) -> Option<Arc<Mutex<Bridge>>> {
-        self.bridges
-            .lock()
-            .await
-            .get(id)
-            .map(|bridge| bridge.clone())
+        self.bridges.lock().await.get(id).cloned()
     }
 
     pub async fn get_advertisement(&self) -> String {

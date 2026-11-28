@@ -1,4 +1,3 @@
-
 use std::future::Future;
 use std::mem; // Added for std::mem::forget
 use std::os::unix::io::{AsRawFd, FromRawFd};
@@ -10,10 +9,8 @@ use zbus::zvariant::{OwnedFd, OwnedObjectPath};
 
 use tokio::runtime::Handle;
 
-
 type FutureReturn = Pin<Box<dyn Future<Output = ()> + Send>>;
 type NewConnectionCallback = Arc<dyn Fn(UnixStream) -> FutureReturn + Send + Sync + 'static>;
-
 
 /// The structure implementing the BlueZ Profile1 D-Bus interface.
 /// It holds a handle to the Tokio runtime to correctly spawn connection handlers.
@@ -34,7 +31,7 @@ impl Profile {
     {
         Profile {
             runtime_handle,
-            callback : Arc::new(move |stream| Box::pin(new_connection(stream)) ),
+            callback: Arc::new(move |stream| Box::pin(new_connection(stream))),
         }
     }
 }
@@ -87,4 +84,3 @@ impl Profile {
         });
     }
 }
-

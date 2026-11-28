@@ -40,12 +40,12 @@ fn add_hypr_position_rule() {
     // windowrulev2 = blur:off, class:^(kitty)$, focus:off
     Keyword::set(
         "windowrulev2",
-        format!("blur:off , class:^(tools-desktop-tauri), focus:off"),
+        "blur:off , class:^(tools-desktop-tauri), focus:off".to_string(),
     )
     .unwrap();
     Keyword::set(
         "windowrulev2",
-        format!("float , class:^(tools-desktop-tauri)"),
+        "float , class:^(tools-desktop-tauri)".to_string(),
     )
     .unwrap();
     Keyword::set(
@@ -60,6 +60,7 @@ fn add_hypr_position_rule() {
     // .unwrap();
 }
 
+#[allow(dead_code)]
 struct AppState {
     note_manager: Mutex<NoteManager>,
 }
@@ -152,7 +153,7 @@ pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
-// Check if the second instance was launched with the "--show" flag
+            // Check if the second instance was launched with the "--show" flag
             let should_show = argv.iter().any(|arg| arg == "--show");
             if should_show {
                 if let Some(window) = app.get_webview_window("main") {
