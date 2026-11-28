@@ -8,8 +8,8 @@ use warp::Filter;
 
 pub use socket::WebSocket;
 
-use std::io;
 use if_addrs::get_if_addrs;
+use std::io;
 
 use crate::bridge::connection::Socket;
 pub struct WebSocketServer {
@@ -39,8 +39,8 @@ fn get_ip() -> Result<IpAddr, io::Error> {
 impl WebSocketServer {
     pub async fn init<F, Fut>(new_connection: F) -> Result<Self, Box<dyn Error>>
     where
-        F: Fn(Socket ) -> Fut + Send + Sync + 'static,
-        Fut: Future<Output = ()> + Send + 'static
+        F: Fn(Socket) -> Fut + Send + Sync + 'static,
+        Fut: Future<Output = ()> + Send + 'static,
     {
         let callback = Arc::new(new_connection);
         tokio::spawn(async move {
@@ -51,7 +51,7 @@ impl WebSocketServer {
                     ws.on_upgrade(async move |sock| {
                         let (tx, rx) = sock.split();
                         let sock = WebSocket::new(rx, tx);
-                        tokio::spawn(async move{
+                        tokio::spawn(async move {
                             callback(Socket::WS(sock)).await;
                         });
                     })

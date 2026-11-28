@@ -56,18 +56,14 @@ impl Storable for SavedPacket {
         self.store_id
     }
     fn serialize(&self) -> Vec<u8> {
-        let data = postcard::to_allocvec(self).unwrap();
-        data
+        postcard::to_allocvec(self).unwrap()
     }
-    fn deserialize(
-        _: i64,
-        object: &Vec<u8>,
-    ) -> Result<Box<Self>, Box<dyn std::error::Error>> {
+    fn deserialize(_: i64, object: &[u8]) -> Result<Box<Self>, Box<dyn std::error::Error>> {
         let saved_packet = postcard::from_bytes(object);
 
         match saved_packet {
             Ok(saved_packet) => Ok(Box::new(saved_packet)),
-            Err(e) => Err(anyhow!("Deserialize error : {}", e.to_string()).into()),
+            Err(e) => Err(anyhow!("Deserialize error : {}", e).into()),
         }
     }
     async fn save(&mut self) -> Result<(), Box<dyn std::error::Error>> {
@@ -77,7 +73,7 @@ impl Storable for SavedPacket {
     }
 }
 
-fn serialize_packet_ids<S>(packets: &Vec<SavedPacket>, serializer: S) -> Result<S::Ok, S::Error>
+fn serialize_packet_ids<S>(packets: &[SavedPacket], serializer: S) -> Result<S::Ok, S::Error>
 where
     S: Serializer,
 {
@@ -129,18 +125,14 @@ impl Storable for Bridge {
         "Bridge".to_string()
     }
     fn serialize(&self) -> Vec<u8> {
-        let data = postcard::to_allocvec(self).unwrap();
-        data
+        postcard::to_allocvec(self).unwrap()
     }
-    fn deserialize(
-        _: i64,
-        object: &Vec<u8>,
-    ) -> Result<Box<Self>, Box<dyn std::error::Error>> {
+    fn deserialize(_: i64, object: &[u8]) -> Result<Box<Self>, Box<dyn std::error::Error>> {
         let saved_bridge = postcard::from_bytes(object);
 
         match saved_bridge {
             Ok(saved_bridge) => Ok(Box::new(saved_bridge)),
-            Err(e) => Err(anyhow!("Deserialize error : {}", e.to_string()).into()),
+            Err(e) => Err(anyhow!("Deserialize error : {}", e).into()),
         }
     }
     async fn save(&mut self) -> Result<(), Box<dyn std::error::Error>> {
@@ -158,7 +150,7 @@ impl Bridge {
         let bridge = Arc::new(Mutex::new(Self {
             id,
             store_id: None,
-            device: device,
+            device,
             packets: vec![],
             reconnection_token: None,
             conn: None,
@@ -272,10 +264,7 @@ impl Bridge {
 
         self.packets.push(SavedPacket::outgoing(packet.clone()));
 
-        let is_msg = match &packet.payload {
-            Payload::Text(_) | Payload::Clipboard(_) => true,
-            _ => false,
-        };
+        let is_msg = matches!(&packet.payload, Payload::Text(_) | Payload::Clipboard(_));
 
         if is_msg {
             event_manager

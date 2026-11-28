@@ -1,4 +1,4 @@
 export interface Note {
-    id: string;
-    document: string;
+  id: string;
+  document: string;
 }

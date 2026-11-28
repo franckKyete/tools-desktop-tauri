@@ -10,8 +10,8 @@ use std::{collections::HashMap, error::Error, future::Future, sync::Arc};
 use log::info;
 use tokio::runtime::Handle;
 use zbus::{
-    Connection,
     zvariant::{ObjectPath, Value},
+    Connection,
 };
 
 use adapter1::Adapter1Proxy;

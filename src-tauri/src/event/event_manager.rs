@@ -1,4 +1,3 @@
-use async_trait::async_trait;
 use lazy_static::lazy_static;
 use std::{
     any::{Any, TypeId},
@@ -8,7 +7,7 @@ use std::{
     sync::Arc,
 };
 
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::{mpsc, Mutex};
 
 // --- Updated Type Aliases ---
 // This is our type-erased event payload.
@@ -29,8 +28,6 @@ pub struct EventManager {
     to_event_manager: Mutex<mpsc::UnboundedSender<(EventKey, EventPayload)>>,
     from_anywhere: Mutex<mpsc::UnboundedReceiver<(EventKey, EventPayload)>>,
 }
-
-
 
 impl EventManager {
     pub fn new() -> Arc<Self> {

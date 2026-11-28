@@ -4,10 +4,10 @@ import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { BlockNoteView } from "@blocknote/shadcn";
 import "@blocknote/shadcn/style.css";
 import {
-    DefaultReactSuggestionItem,
-    getDefaultReactSlashMenuItems,
-    SuggestionMenuController,
-    useCreateBlockNote,
+  DefaultReactSuggestionItem,
+  getDefaultReactSlashMenuItems,
+  SuggestionMenuController,
+  useCreateBlockNote,
 } from "@blocknote/react";
 import "../styles/blocknote.css";
 import { BlockNoteEditor, filterSuggestionItems } from "@blocknote/core";
@@ -19,64 +19,64 @@ import { useMemo } from "react";
 // import { HiOutlineGlobeAlt } from "react-icons/hi";
 
 export const Route = createFileRoute("/note/{-$noteId}")({
-    component: RouteComponent,
-    loader: async ({ params }) => {
-        if (params.noteId !== undefined) {
-            return await invoke<Note>("get_note", { id: params.noteId });
-        }
-        return await invoke<Note>("new_note");
-    },
+  component: RouteComponent,
+  loader: async ({ params }) => {
+    if (params.noteId !== undefined) {
+      return await invoke<Note>("get_note", { id: params.noteId });
+    }
+    return await invoke<Note>("new_note");
+  },
 });
 
 function RouteComponent() {
-    const note = Route.useLoaderData();
+  const note = Route.useLoaderData();
 
-    const initialContent = useMemo(() => {
-        try {
-            return JSON.parse(note.document);
-        } catch {
-            return undefined;
-        }
-    }, [note]);
+  const initialContent = useMemo(() => {
+    try {
+      return JSON.parse(note.document);
+    } catch {
+      return undefined;
+    }
+  }, [note]);
 
-    const router = useRouter();
-    const editor = useCreateBlockNote({
-        initialContent,
-    });
+  const router = useRouter();
+  const editor = useCreateBlockNote({
+    initialContent,
+  });
 
-    return (
-        <div className="flex h-screen w-screen flex-col overflow-clip bg-[url(/bg.png)] bg-cover bg-center">
-            <div className="mt-3 mb-10 flex justify-end">
-                <Button
-                    onClick={async () => {
-                        invoke("update_note", {
-                            id: note.id,
-                            doc: JSON.stringify(editor.document),
-                        });
-                        router.history.back();
-                    }}
-                    variant="link"
-                >
-                    <X />
-                </Button>
-            </div>
-            <BlockNoteView
-                sideMenu={false}
-                className="w-full"
-                theme="dark"
-                editor={editor}
-                slashMenu={false}
-            >
-                <SuggestionMenuController
-                    triggerCharacter={"/"}
-                    // Replaces the default Slash Menu items with our custom ones.
-                    getItems={async (query) =>
-                        filterSuggestionItems(getCustomSlashMenuItems(editor), query)
-                    }
-                />
-            </BlockNoteView>
-        </div>
-    );
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-clip bg-[url(/bg.png)] bg-cover bg-center">
+      <div className="mt-3 mb-10 flex justify-end">
+        <Button
+          onClick={async () => {
+            invoke("update_note", {
+              id: note.id,
+              doc: JSON.stringify(editor.document),
+            });
+            router.history.back();
+          }}
+          variant="link"
+        >
+          <X />
+        </Button>
+      </div>
+      <BlockNoteView
+        sideMenu={false}
+        className="w-full"
+        theme="dark"
+        editor={editor}
+        slashMenu={false}
+      >
+        <SuggestionMenuController
+          triggerCharacter={"/"}
+          // Replaces the default Slash Menu items with our custom ones.
+          getItems={async (query) =>
+            filterSuggestionItems(getCustomSlashMenuItems(editor), query)
+          }
+        />
+      </BlockNoteView>
+    </div>
+  );
 }
 
 // Custom Slash Menu item to insert a block after the current one.
@@ -99,24 +99,24 @@ function RouteComponent() {
 
 // List containing all default Slash Menu Items, as well as our custom one.
 const getCustomSlashMenuItems = (
-    editor: BlockNoteEditor,
+  editor: BlockNoteEditor,
 ): DefaultReactSuggestionItem[] => [
-        ...getDefaultReactSlashMenuItems(editor)
-            .filter((item) => {
-                return [
-                    "Heading 3",
-                    "Check List",
-                    "Bullet List",
-                    "Code Block",
-                    "Divider",
-                    "Image",
-                    "File",
-                    "Emoji",
-                ].includes(item.title);
-            })
-            .map((item) => ({
-                ...item,
-                group: " ",
-            })),
-        // insertHelloWorldItem(editor),
-    ];
+  ...getDefaultReactSlashMenuItems(editor)
+    .filter((item) => {
+      return [
+        "Heading 3",
+        "Check List",
+        "Bullet List",
+        "Code Block",
+        "Divider",
+        "Image",
+        "File",
+        "Emoji",
+      ].includes(item.title);
+    })
+    .map((item) => ({
+      ...item,
+      group: " ",
+    })),
+  // insertHelloWorldItem(editor),
+];

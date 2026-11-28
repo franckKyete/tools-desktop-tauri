@@ -15,7 +15,7 @@ sequenceDiagram
     Note over Desktop: Start WS Server & BlueZ RFCOMM Profile
     Desktop->>Desktop: Generate Advertisement Payload
     Desktop->>Mobile: Display QR Code (User Scans)
-    
+
     Mobile->>Desktop: Connect (Transport: BT RFCOMM or WS)
     Mobile->>Desktop: Frame: Handshake [0x01] (Device info, capabilities)
     Desktop->>Mobile: Frame: HandshakeAck [0x03] (accepted=0x01, token=10 bytes)
@@ -59,7 +59,13 @@ The desktop initiates pairing by rendering a QR code containing an `Advertisemen
     "alias": "Studio PC",
     "device_type": "desktop"
   },
-  "capabilities": ["text", "websocket", "bluetooth", "notes_crdt", "file_streaming"],
+  "capabilities": [
+    "text",
+    "websocket",
+    "bluetooth",
+    "notes_crdt",
+    "file_streaming"
+  ],
   "connection_details": {
     "bluetooth_address": "XX:XX:XX:XX:XX:XX",
     "websocket_url": "ws://192.168.1.150:8080"
@@ -82,23 +88,24 @@ All frames transmitted over Bluetooth RFCOMM and raw sockets begin with the Prot
 
 Immediately following the outer header, byte `0x00` is the canonical **DataType** byte:
 
-| Hex Code | Name | Plane | Description |
-|---|---|---|---|
-| `0x01` | `Handshake` | Control | Sent by client to introduce device specifications upon initial connection. |
-| `0x02` | `Reconnection` | Control | Sent by client reconnecting with an existing session token. |
-| `0x03` | `HandshakeAck` | Control | Sent by desktop acknowledging pairing and delivering a session token. |
-| `0x04` | `ReconnectionAck`| Control | Sent by desktop confirming session resumption and rotating token. |
-| `0x05` | `Disconnection` | Control | Sent to cleanly terminate a session. |
-| `0x06` | `Packet` | Control | UTF-8 JSON application control envelope (Clipboard, FileRequest, etc.). |
-| `0x07` | `FileChunk` | Data | 41-byte structured binary chunk header + raw binary file slice. |
-| `0x08` | `AutomergeSync` | Sync | Compact binary CRDT synchronization message for rich-text notes. |
-| `0x09` | `ChunkAck` | Data | 28-byte sliding-window flow control feedback frame. |
+| Hex Code | Name              | Plane   | Description                                                                |
+| -------- | ----------------- | ------- | -------------------------------------------------------------------------- |
+| `0x01`   | `Handshake`       | Control | Sent by client to introduce device specifications upon initial connection. |
+| `0x02`   | `Reconnection`    | Control | Sent by client reconnecting with an existing session token.                |
+| `0x03`   | `HandshakeAck`    | Control | Sent by desktop acknowledging pairing and delivering a session token.      |
+| `0x04`   | `ReconnectionAck` | Control | Sent by desktop confirming session resumption and rotating token.          |
+| `0x05`   | `Disconnection`   | Control | Sent to cleanly terminate a session.                                       |
+| `0x06`   | `Packet`          | Control | UTF-8 JSON application control envelope (Clipboard, FileRequest, etc.).    |
+| `0x07`   | `FileChunk`       | Data    | 41-byte structured binary chunk header + raw binary file slice.            |
+| `0x08`   | `AutomergeSync`   | Sync    | Compact binary CRDT synchronization message for rich-text notes.           |
+| `0x09`   | `ChunkAck`        | Data    | 28-byte sliding-window flow control feedback frame.                        |
 
 ---
 
 ## 3. Specialized Binary Wire Layouts
 
 ### 3.1. AutomergeSync Frame (`0x08`)
+
 ```
 Offset  Size (B)  Field            Type / Description
 -----------------------------------------------------------------------------------
@@ -109,6 +116,7 @@ Offset  Size (B)  Field            Type / Description
 ```
 
 ### 3.2. FileChunk Frame (`0x07`)
+
 ```
 Offset  Size (B)  Field            Type / Description
 -----------------------------------------------------------------------------------
@@ -124,6 +132,7 @@ Offset  Size (B)  Field            Type / Description
 ```
 
 ### 3.3. ChunkAck Frame (`0x09`)
+
 ```
 Offset  Size (B)  Field            Type / Description
 -----------------------------------------------------------------------------------
@@ -140,6 +149,7 @@ Offset  Size (B)  Field            Type / Description
 ## 4. Sliding-Window Flow Control
 
 To prevent buffer overflows on Bluetooth RFCOMM serial links and buffer bloat on WebSockets:
+
 - **Bluetooth RFCOMM**: Window size $W = 8$ (32 KB to 64 KB in-flight). Chunk size: 4 KB to 8 KB.
 - **WebSocket (LAN)**: Window size $W = 32$ (2 MB in-flight). Chunk size: 64 KB to 128 KB.
 - **Credit Replenishment**: Receiver transmits `ChunkAck` replenishing credit whenever available credit drops to $\le W / 2$.

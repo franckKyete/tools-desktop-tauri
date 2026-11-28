@@ -2,14 +2,15 @@
 
 **Issue Reference**: [#2 Research: Automerge-rs integration with BlockNote document model](https://github.com/franckKyete/tools-desktop-tauri/issues/2)  
 **Parent Epic**: [#1 Wayfinder Map: Complete Phase 1 Core Trio](https://github.com/franckKyete/tools-desktop-tauri/issues/1)  
-**Downstream Dependency**: [#4 Prototype: Peer-to-peer Automerge binary update relaying in BridgeManager](https://github.com/franckKyete/tools-desktop-tauri/issues/4)  
+**Downstream Dependency**: [#4 Prototype: Peer-to-peer Automerge binary update relaying in BridgeManager](https://github.com/franckKyete/tools-desktop-tauri/issues/4)
 
 ---
 
 ## Executive Summary
 
 This report resolves the architectural question posed in **Issue #2**:
-> *How should Automerge-rs (Rust backend in `tools-desktop-tauri`) and BlockNote (React frontend in `tools-desktop-tauri`) represent, serialize, and synchronize rich-text block trees, and what is the optimal sync wire format between frontend IPC and backend storage?*
+
+> _How should Automerge-rs (Rust backend in `tools-desktop-tauri`) and BlockNote (React frontend in `tools-desktop-tauri`) represent, serialize, and synchronize rich-text block trees, and what is the optimal sync wire format between frontend IPC and backend storage?_
 
 ### Key Conclusions & Architecture Overview
 

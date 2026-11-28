@@ -24,11 +24,11 @@ impl Storable for Note {
         self.store_id
     }
 
-    fn deserialize(id: i64, object: &Vec<u8>) -> Result<Box<Self>, Box<dyn std::error::Error>> {
+    fn deserialize(_id: i64, object: &[u8]) -> Result<Box<Self>, Box<dyn std::error::Error>> {
         let saved = postcard::from_bytes(object);
         match saved {
             Ok(saved) => Ok(Box::new(saved)),
-            Err(e) => Err(anyhow!("Deserialize error : {}", e.to_string()).into()),
+            Err(e) => Err(anyhow!("Deserialize error : {}", e).into()),
         }
     }
     async fn save(&mut self) -> Result<(), Box<dyn std::error::Error>> {
@@ -55,7 +55,7 @@ impl NoteManager {
         self.notes.clone()
     }
     pub async fn get(&self, id: &str) -> Option<Note> {
-        self.notes.get(id).map(|note| note.clone())
+        self.notes.get(id).cloned()
     }
     pub async fn update(
         &mut self,
@@ -66,7 +66,7 @@ impl NoteManager {
         let note = note.unwrap();
         note.document = document;
 
-        note.save();
+        note.save().await?;
 
         Ok(note.clone())
     }
@@ -77,13 +77,9 @@ impl NoteManager {
         let id = self.notes.len();
         let id = format!("note-{id}");
         let mut note = Note {
-            document: if let Some(doc) = doc {
-                doc
-            } else {
-                String::new()
-            },
+            document: doc.unwrap_or_default(),
             store_id: None,
-            id : id.clone(),
+            id: id.clone(),
         };
 
         note.save().await.unwrap();

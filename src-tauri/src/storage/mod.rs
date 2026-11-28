@@ -36,7 +36,7 @@ impl Storage {
         println!("Here is the table_name : {table_name}");
 
         if let Err(e) = Self::create_if_not_exist(&table_name) {
-            return Err(anyhow!("Something went wrong : {} ", e.to_string()).into());
+            return Err(anyhow!("Something went wrong : {} ", e).into());
         }
         {
             let conn = storage.conn.lock().unwrap();
@@ -51,11 +51,7 @@ impl Storage {
                         "#
                     );
                     if let Err(e) = conn.execute(&query, params![serialized_object, id]) {
-                        return Err(anyhow!(
-                            "Error unable to write to storage : {}",
-                            e.to_string()
-                        )
-                        .into());
+                        return Err(anyhow!("Error unable to write to storage : {}", e).into());
                     }
                     Ok(id)
                 }
@@ -64,11 +60,7 @@ impl Storage {
                     // language=SQL
                     let query = format!(r#"INSERT INTO {table_name} (data) VALUES (?1) "#);
                     if let Err(e) = conn.execute(&query, params![serialized_object]) {
-                        return Err(anyhow!(
-                            "Error unable to write to storage : {}",
-                            e.to_string()
-                        )
-                        .into());
+                        return Err(anyhow!("Error unable to write to storage : {}", e).into());
                     }
                     let id = conn.last_insert_rowid();
                     Ok(id)
@@ -76,6 +68,7 @@ impl Storage {
             }
         }
     }
+    #[allow(dead_code)]
     pub fn get<T>(id: i64) -> Result<Option<T>, Box<dyn std::error::Error>>
     where
         T: Storable,
@@ -84,11 +77,11 @@ impl Storage {
         let table_name = T::get_name();
 
         let query = format!(r#"SELECT data FROM {table_name} WHERE id ?1"#);
-        let data = storage
+        let data: Vec<u8> = storage
             .conn
             .lock()
             .unwrap()
-            .query_row(&query, [id], |row| Ok(row.get(0).unwrap()))
+            .query_row(&query, [id], |row| row.get(0))
             .unwrap();
 
         let storable = T::deserialize(id, &data).unwrap();
@@ -127,7 +120,9 @@ impl Storage {
         let conn = storage.conn.lock().unwrap();
         let mut stmt = conn.prepare(&query)?;
 
-        let rows = stmt.query_map([], |row| Ok((row.get(0).unwrap(), row.get(1).unwrap())))?;
+        let rows = stmt.query_map([], |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, Vec<u8>>(1)?))
+        })?;
 
         let mut objects: Vec<T> = vec![];
         for row in rows {

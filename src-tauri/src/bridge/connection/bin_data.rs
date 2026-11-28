@@ -31,7 +31,7 @@ impl From<u8> for DataType {
     }
 }
 
-use bytemuck::{Pod, Zeroable, bytes_of, from_bytes};
+use bytemuck::{bytes_of, from_bytes, Pod, Zeroable};
 
 pub trait Layout: Copy + Clone + Pod + Zeroable {
     fn serialize(&self) -> &[u8] {
@@ -84,14 +84,21 @@ pub struct ReconnectionAck {
 }
 impl Layout for ReconnectionAck {}
 
+#[allow(dead_code)]
 pub const CHUNK_FLAG_EOF: u8 = 0x01;
+#[allow(dead_code)]
 pub const CHUNK_FLAG_ACK_REQ: u8 = 0x02;
+#[allow(dead_code)]
 pub const CHUNK_FLAG_RESUMED: u8 = 0x04;
 
+#[allow(dead_code)]
 pub const CHUNK_STATUS_OK: u8 = 0x00;
+#[allow(dead_code)]
 pub const CHUNK_STATUS_CRC_FAIL: u8 = 0x01;
+#[allow(dead_code)]
 pub const CHUNK_STATUS_IO_ERROR: u8 = 0x02;
 
+#[allow(dead_code)]
 #[derive(Copy, Clone, Pod, Zeroable, Debug, PartialEq, Eq)]
 #[repr(C, packed)]
 pub struct FileChunkHeader {
@@ -105,6 +112,7 @@ pub struct FileChunkHeader {
 }
 impl Layout for FileChunkHeader {}
 
+#[allow(dead_code)]
 #[derive(Copy, Clone, Pod, Zeroable, Debug, PartialEq, Eq)]
 #[repr(C, packed)]
 pub struct ChunkAckHeader {
@@ -115,4 +123,3 @@ pub struct ChunkAckHeader {
     pub nack_chunk_index: u32,
 }
 impl Layout for ChunkAckHeader {}
-

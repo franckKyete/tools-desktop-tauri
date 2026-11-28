@@ -103,12 +103,13 @@ Instant queries for the note grid read `id`, `title`, `snippet`, and `updated_at
 
 ## 4. Tauri IPC Commands
 
-| Command | Arguments | Return Type | Description |
-|---|---|---|---|
-| `get_notes` | None | `Vec<NoteSummary>` | Returns metadata for all notes ordered by `updated_at DESC`. |
-| `open_note` | `id: String` | `Vec<BlockNoteBlock>` | Loads document into active session and returns BlockNote JSON block tree. |
-| `update_note_blocks`| `id: String, blocks: Vec<BlockNoteBlock>` | `()` | Diffs incoming block tree, mutates Automerge doc, resets 500ms debounce timer, and emits P2P deltas. |
-| `close_note` | `id: String` | `()` | Flushes pending dirty state to SQLite and unloads active session from RAM. |
+| Command              | Arguments                                 | Return Type           | Description                                                                                          |
+| -------------------- | ----------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `get_notes`          | None                                      | `Vec<NoteSummary>`    | Returns metadata for all notes ordered by `updated_at DESC`.                                         |
+| `open_note`          | `id: String`                              | `Vec<BlockNoteBlock>` | Loads document into active session and returns BlockNote JSON block tree.                            |
+| `update_note_blocks` | `id: String, blocks: Vec<BlockNoteBlock>` | `()`                  | Diffs incoming block tree, mutates Automerge doc, resets 500ms debounce timer, and emits P2P deltas. |
+| `close_note`         | `id: String`                              | `()`                  | Flushes pending dirty state to SQLite and unloads active session from RAM.                           |
 
 **Events**:
+
 - `note_blocks_updated { id: String, blocks: Vec<BlockNoteBlock> }`: Emitted when external P2P sync modifies the currently active note in the UI.
